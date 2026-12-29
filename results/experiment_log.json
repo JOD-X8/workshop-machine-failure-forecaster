@@ -1,0 +1,151 @@
+{
+  "experiment": {
+    "trained_at": "2026-12-29T21:08:24",
+    "random_seed": 42,
+    "split_method": "chronological",
+    "cutoff_timestamp": "2026-05-15T06:00:00",
+    "train_rows": 64023,
+    "test_rows": 21350,
+    "train_positive_rate": 0.0201,
+    "test_positive_rate": 0.0185,
+    "baseline_threshold_hours": 201.0,
+    "feature_columns": [
+      "operating_hours",
+      "hours_since_maintenance",
+      "machine_usage_age",
+      "temperature",
+      "vibration",
+      "load",
+      "temp_rolling_mean_12h",
+      "temp_rolling_std_12h",
+      "vib_rolling_mean_6h",
+      "vib_rolling_std_12h",
+      "load_rolling_max_12h",
+      "temp_missing_flag",
+      "vib_missing_flag",
+      "load_missing_flag",
+      "recent_maintenance_flag"
+    ],
+    "feature_importances": [
+      {
+        "feature": "hours_since_maintenance",
+        "importance": 0.1898
+      },
+      {
+        "feature": "machine_usage_age",
+        "importance": 0.1217
+      },
+      {
+        "feature": "operating_hours",
+        "importance": 0.1141
+      },
+      {
+        "feature": "temp_rolling_mean_12h",
+        "importance": 0.103
+      },
+      {
+        "feature": "vib_rolling_mean_6h",
+        "importance": 0.1019
+      },
+      {
+        "feature": "temperature",
+        "importance": 0.0957
+      },
+      {
+        "feature": "vibration",
+        "importance": 0.0938
+      },
+      {
+        "feature": "vib_rolling_std_12h",
+        "importance": 0.0758
+      },
+      {
+        "feature": "temp_rolling_std_12h",
+        "importance": 0.0515
+      },
+      {
+        "feature": "load_rolling_max_12h",
+        "importance": 0.0403
+      },
+      {
+        "feature": "load",
+        "importance": 0.011
+      },
+      {
+        "feature": "recent_maintenance_flag",
+        "importance": 0.001
+      },
+      {
+        "feature": "vib_missing_flag",
+        "importance": 0.0002
+      },
+      {
+        "feature": "load_missing_flag",
+        "importance": 0.0002
+      },
+      {
+        "feature": "temp_missing_flag",
+        "importance": 0.0001
+      }
+    ]
+  },
+  "models": [
+    {
+      "model_name": "Usage-Age Baseline",
+      "slug": "baseline",
+      "threshold": 0.5,
+      "precision": 0.0622,
+      "recall": 0.8687,
+      "f1_score": 0.1161,
+      "pr_auc": 0.0491,
+      "false_alarms_per_day": 115.95,
+      "event_level_recall": 0.9231,
+      "avg_warning_lead_time_hours": 21.67,
+      "detected_events": 12,
+      "total_test_events": 13,
+      "tn": 15770,
+      "fp": 5184,
+      "fn": 52,
+      "tp": 344,
+      "test_days": 44.7
+    },
+    {
+      "model_name": "Random Forest",
+      "slug": "random_forest",
+      "threshold": 0.5,
+      "precision": 0.058,
+      "recall": 0.2197,
+      "f1_score": 0.0918,
+      "pr_auc": 0.0547,
+      "false_alarms_per_day": 31.58,
+      "event_level_recall": 0.6154,
+      "avg_warning_lead_time_hours": 18.75,
+      "detected_events": 8,
+      "total_test_events": 13,
+      "tn": 19542,
+      "fp": 1412,
+      "fn": 309,
+      "tp": 87,
+      "test_days": 44.7
+    },
+    {
+      "model_name": "Logistic Regression",
+      "slug": "logistic_regression",
+      "threshold": 0.5,
+      "precision": 0.0505,
+      "recall": 0.8838,
+      "f1_score": 0.0955,
+      "pr_auc": 0.0485,
+      "false_alarms_per_day": 147.31,
+      "event_level_recall": 1.0,
+      "avg_warning_lead_time_hours": 23.62,
+      "detected_events": 13,
+      "total_test_events": 13,
+      "tn": 14368,
+      "fp": 6586,
+      "fn": 46,
+      "tp": 350,
+      "test_days": 44.7
+    }
+  ]
+}

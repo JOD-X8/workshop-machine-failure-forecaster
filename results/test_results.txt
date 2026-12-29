@@ -1,0 +1,19 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.14.7, pytest-9.2.0, pluggy-1.7.0 -- C:\Python314\python.exe
+cachedir: .pytest_cache
+rootdir: C:\D drive\THE PROJECT\MACHINE FAILURE FORECASTER
+plugins: anyio-4.15.1
+collecting ... collected 10 items
+
+tests/test_acceptance.py::test_at01_maintenance_reset_boundary PASSED    [ 10%]
+tests/test_acceptance.py::test_at02_new_machine_applicability_warning PASSED [ 20%]
+tests/test_acceptance.py::test_at03_reduced_technician_capacity PASSED   [ 30%]
+tests/test_acceptance.py::test_all_flask_pages_end_to_end PASSED         [ 40%]
+tests/test_prediction.py::test_risk_classification_thresholds PASSED     [ 50%]
+tests/test_prediction.py::test_missing_sensor_data_quality_warning PASSED [ 60%]
+tests/test_preprocessing.py::test_causal_imputation_and_missing_flags PASSED [ 70%]
+tests/test_preprocessing.py::test_faulted_and_censored_rows_excluded_from_at_risk_population PASSED [ 80%]
+tests/test_scheduler.py::test_scheduler_ranks_and_respects_capacity PASSED [ 90%]
+tests/test_scheduler.py::test_capacity_comparison PASSED                 [100%]
+
+============================= 10 passed in 16.61s =============================

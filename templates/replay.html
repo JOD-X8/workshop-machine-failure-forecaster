@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Offline Replay</h2>
+    <p>Step through locally stored historical sensor records and observe live model predictions</p>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Replay Controls (100% Local Dataset)</h3>
+  <div class="form-row">
+    <div class="form-group">
+      <label for="replay_machine">Machine</label>
+      <select id="replay_machine">
+        {% for mid in machine_ids %}
+        <option value="{{ mid }}" {% if mid == selected_id %}selected{% endif %}>{{ mid }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="button" id="btn_load_replay" class="btn">Load Records</button>
+    <button type="button" id="btn_play_replay" class="btn btn-secondary">Play</button>
+    <button type="button" id="btn_pause_replay" class="btn btn-secondary">Pause</button>
+    <button type="button" id="btn_step_replay" class="btn btn-secondary">Step +1h</button>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Replay Timestamp</div>
+    <div class="kpi-value text-cyan" id="rep_ts" style="font-size: 18px;">-</div>
+    <div class="kpi-sub" id="rep_state">State: -</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Temperature / Vibration</div>
+    <div class="kpi-value" id="rep_sensors" style="font-size: 22px;">-</div>
+    <div class="kpi-sub" id="rep_load">Load: -</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Predicted Fault Prob (24h)</div>
+    <div class="kpi-value text-orange" id="rep_prob">-</div>
+    <div class="kpi-sub" id="rep_risk">Risk: -</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Data Quality &amp; Events</div>
+    <div class="kpi-value" id="rep_quality" style="font-size: 16px;">-</div>
+    <div class="kpi-sub" id="rep_events">No active event</div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Replay Log</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Step</th>
+          <th>Timestamp</th>
+          <th>Temp (°C)</th>
+          <th>Vib (mm/s)</th>
+          <th>Load (%)</th>
+          <th>Est. Prob</th>
+          <th>Risk</th>
+          <th>Event</th>
+        </tr>
+      </thead>
+      <tbody id="replay_tbody"></tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let replayRecords = [];
+let replayIdx = 0;
+let replayTimer = null;
+
+async function loadReplayData() {
+  const mid = document.getElementById("replay_machine").value;
+  const res = await fetch(`/api/replay/${mid}?limit=80`);
+  const data = await res.json();
+  replayRecords = data.records || [];
+  replayIdx = 0;
+  document.getElementById("replay_tbody").innerHTML = "";
+  if (replayRecords.length > 0) {
+    renderStep(replayRecords[0]);
+  }
+}
+
+function renderStep(rec) {
+  document.getElementById("rep_ts").textContent = rec.timestamp;
+  document.getElementById("rep_state").textContent = `State: ${rec.operating_state} | OpHours: ${rec.operating_hours}`;
+  document.getElementById("rep_sensors").textContent = `${rec.temperature} °C / ${rec.vibration} mm/s`;
+  document.getElementById("rep_load").textContent = `Load: ${rec.load}% | Since Maint: ${rec.hours_since_maintenance}h`;
+  document.getElementById("rep_prob").textContent = `${rec.failure_probability_pct}%`;
+  document.getElementById("rep_risk").textContent = `Risk: ${rec.risk_level}`;
+  document.getElementById("rep_quality").textContent = rec.data_quality_status;
+
+  let ev = "Normal";
+  if (rec.fault_event === 1) ev = "FAULT OCCURRED";
+  else if (rec.maintenance_event === 1) ev = "MAINTENANCE RESET";
+  document.getElementById("rep_events").textContent = ev;
+
+  const tbody = document.getElementById("replay_tbody");
+  const tr = document.createElement("tr");
+  tr.innerHTML = `
+    <td>${rec.step}</td>
+    <td>${rec.timestamp}</td>
+    <td>${rec.temperature}</td>
+    <td>${rec.vibration}</td>
+    <td>${rec.load}</td>
+    <td>${rec.failure_probability_pct}%</td>
+    <td>${rec.risk_level}</td>
+    <td>${ev}</td>
+  `;
+  tbody.prepend(tr);
+  while (tbody.children.length > 20) {
+    tbody.removeChild(tbody.lastChild);
+  }
+}
+
+function stepForward() {
+  if (replayRecords.length === 0) return;
+  if (replayIdx < replayRecords.length - 1) {
+    replayIdx++;
+    renderStep(replayRecords[replayIdx]);
+  } else {
+    clearInterval(replayTimer);
+    replayTimer = null;
+  }
+}
+
+document.getElementById("btn_load_replay").addEventListener("click", loadReplayData);
+document.getElementById("btn_step_replay").addEventListener("click", stepForward);
+document.getElementById("btn_play_replay").addEventListener("click", () => {
+  if (!replayTimer) {
+    replayTimer = setInterval(stepForward, 650);
+  }
+});
+document.getElementById("btn_pause_replay").addEventListener("click", () => {
+  clearInterval(replayTimer);
+  replayTimer = null;
+});
+
+document.addEventListener("DOMContentLoaded", loadReplayData);
+</script>
+{% endblock %}

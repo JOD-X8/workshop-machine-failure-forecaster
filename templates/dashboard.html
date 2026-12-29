@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Overview Dashboard</h2>
+    <p>Real-time workshop health summary, sensor telemetry, and prioritized inspection queue</p>
+  </div>
+  <a href="{{ url_for('scheduling') }}" class="btn">Open Inspection Planner</a>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Total Machines</div>
+    <div class="kpi-value text-cyan">{{ total_machines }}</div>
+    <div class="kpi-sub">Active workshop units</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Healthy Machines</div>
+    <div class="kpi-value text-green">{{ healthy_machines }}</div>
+    <div class="kpi-sub">Low Risk (&lt; 25% est. prob.)</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">High / Critical Risk</div>
+    <div class="kpi-value text-red">{{ high_risk_machines }}</div>
+    <div class="kpi-sub">Elevated 24h fault risk</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Scheduled Inspections</div>
+    <div class="kpi-value text-orange">{{ machines_requiring_inspection }}</div>
+    <div class="kpi-sub">Within {{ schedule.technician_hours }}h capacity</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h3>Machine Risk Distribution</h3>
+    <img src="{{ url_for('static', filename='charts/risk_distribution.png') }}" alt="Risk Distribution" class="chart-img" />
+  </div>
+  <div class="card">
+    <h3>Inspection Summary ({{ schedule.technician_hours }}h Capacity)</h3>
+    <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;">
+      Scheduled <strong>{{ schedule.scheduled | length }}</strong> of <strong>{{ schedule.total_eligible_machines }}</strong> eligible machines
+      ({{ schedule.expected_faults_covered }} expected faults covered; {{ schedule.expected_missed_events }} expected unscheduled risk).
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Machine</th>
+            <th>Est. Prob</th>
+            <th>Risk</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in schedule.scheduled[:5] %}
+          <tr>
+            <td>#{{ item.priority_rank }}</td>
+            <td><a href="{{ url_for('predictions_page', machine_id=item.machine_id) }}" class="text-cyan">{{ item.machine_id }}</a></td>
+            <td>{{ item.failure_probability_pct }}%</td>
+            <td>
+              <span class="badge {% if item.risk_level == 'Critical Risk' %}badge-critical{% elif item.risk_level == 'High Risk' %}badge-high{% elif item.risk_level == 'Medium Risk' %}badge-medium{% else %}badge-low{% endif %}">
+                {{ item.risk_level }}
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h3>Temperature Monitoring (Fleet Mean)</h3>
+    <img src="{{ url_for('static', filename='charts/temp_overview.png') }}" alt="Temperature Monitoring" class="chart-img" />
+  </div>
+  <div class="card">
+    <h3>Vibration Monitoring (Fleet Mean)</h3>
+    <img src="{{ url_for('static', filename='charts/vib_overview.png') }}" alt="Vibration Monitoring" class="chart-img" />
+  </div>
+</div>
+
+<div class="card">
+  <h3>Recent Actionable Alerts</h3>
+  {% if recent_alerts %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Machine ID</th>
+          <th>Est. Probability</th>
+          <th>Uncertainty Band</th>
+          <th>Risk Level</th>
+          <th>Horizon</th>
+          <th>Key Contributing Factor</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for alert in recent_alerts %}
+        <tr>
+          <td><a href="{{ url_for('predictions_page', machine_id=alert.machine_id) }}" class="text-cyan">{{ alert.machine_id }}</a></td>
+          <td>{{ alert.failure_probability_pct }}%</td>
+          <td>{{ alert.prediction_interval }}</td>
+          <td>
+            <span class="badge {% if alert.risk_level == 'Critical Risk' %}badge-critical{% elif alert.risk_level == 'High Risk' %}badge-high{% else %}badge-medium{% endif %}">
+              {{ alert.risk_level }}
+            </span>
+          </td>
+          <td>{{ alert.prediction_horizon }}</td>
+          <td>{{ alert.contributing_factors[0].description if alert.contributing_factors else 'Elevated wear pattern' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p style="color: var(--text-secondary); font-size: 13px;">No elevated risk alerts at the latest timestamp.</p>
+  {% endif %}
+</div>
+{% endblock %}

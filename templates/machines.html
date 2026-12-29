@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Machine Monitoring</h2>
+    <p>All registered workshop machines, current sensor readings, and historical trends</p>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Inspect Machine Sensor History</h3>
+  <form method="get" action="{{ url_for('machines') }}" class="form-row">
+    <div class="form-group">
+      <label for="machine_id">Select Machine</label>
+      <select name="machine_id" id="machine_id">
+        {% for mid in machine_ids %}
+        <option value="{{ mid }}" {% if mid == selected_id %}selected{% endif %}>{{ mid }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn">Load History</button>
+    <a href="{{ url_for('predictions_page', machine_id=selected_id) }}" class="btn btn-secondary">Inspect Prediction</a>
+  </form>
+
+  <img src="{{ url_for('static', filename='charts/' + chart_filename) }}" alt="Machine History Chart" class="chart-img" />
+</div>
+
+<div class="card">
+  <h3>All Registered Machines (Latest Telemetry)</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Machine ID</th>
+          <th>Type</th>
+          <th>Operating Hours</th>
+          <th>Temp (°C)</th>
+          <th>Vibration (mm/s)</th>
+          <th>Load (%)</th>
+          <th>Hours Since Maint.</th>
+          <th>Predicted Risk</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in predictions %}
+        <tr>
+          <td><a href="{{ url_for('machines', machine_id=m.machine_id) }}" class="text-cyan">{{ m.machine_id }}</a></td>
+          <td>{{ m.machine_type }}</td>
+          <td>{{ m.operating_hours }}</td>
+          <td>{{ m.temperature }}</td>
+          <td>{{ m.vibration }}</td>
+          <td>{{ m.load }}</td>
+          <td>{{ m.hours_since_maintenance }}h</td>
+          <td>
+            <span class="badge {% if m.risk_level == 'Critical Risk' %}badge-critical{% elif m.risk_level == 'High Risk' %}badge-high{% elif m.risk_level == 'Medium Risk' %}badge-medium{% else %}badge-low{% endif %}">
+              {{ m.risk_level }} ({{ m.failure_probability_pct }}%)
+            </span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h3>{{ selected_id }} — Recent 24-Hour Records</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>State</th>
+          <th>Op. Hours</th>
+          <th>Temp (°C)</th>
+          <th>Vibration</th>
+          <th>Load (%)</th>
+          <th>Maint. Event</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in history_rows %}
+        <tr>
+          <td>{{ r.timestamp }}</td>
+          <td>{{ r.operating_state }}</td>
+          <td>{{ "%.1f"|format(r.operating_hours) }}</td>
+          <td>{{ "%.1f"|format(r.temperature) }}</td>
+          <td>{{ "%.2f"|format(r.vibration) }}</td>
+          <td>{{ "%.1f"|format(r.load) }}</td>
+          <td>{% if r.maintenance_event == 1 %}<span class="badge badge-info">Reset</span>{% else %}-{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

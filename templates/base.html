@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ project.name }} ({{ project.code }})</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-badge">{{ project.code }} &bull; {{ project.organization }}</span>
+      <h1>{{ project.name }}</h1>
+      <p>Predictive Maintenance &amp; Risk Decision Support</p>
+    </div>
+
+    <ul class="nav-links">
+      <li><a href="{{ url_for('dashboard') }}" class="{% if active_page == 'dashboard' %}active{% endif %}">Overview Dashboard</a></li>
+      <li><a href="{{ url_for('machines') }}" class="{% if active_page == 'machines' %}active{% endif %}">Machine Monitoring</a></li>
+      <li><a href="{{ url_for('predictions_page') }}" class="{% if active_page == 'predictions' %}active{% endif %}">Failure Prediction</a></li>
+      <li><a href="{{ url_for('scheduling') }}" class="{% if active_page == 'scheduling' %}active{% endif %}">Inspection Scheduling</a></li>
+      <li><a href="{{ url_for('evaluation') }}" class="{% if active_page == 'evaluation' %}active{% endif %}">Model Evaluation</a></li>
+      <li><a href="{{ url_for('history') }}" class="{% if active_page == 'history' %}active{% endif %}">Maintenance &amp; Audit</a></li>
+      <li><a href="{{ url_for('replay') }}" class="{% if active_page == 'replay' %}active{% endif %}">Offline Replay</a></li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <div>Advisory Mode Only</div>
+      <div>Never auto-stops machinery</div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="disclaimer-banner">
+      <strong>Advisory Notice:</strong> All failure probabilities are statistical model estimates for the next 24 operating hours, not guarantees. Human technician verification is required before maintenance actions.
+    </div>
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

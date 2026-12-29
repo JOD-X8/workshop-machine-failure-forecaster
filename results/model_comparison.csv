@@ -1,0 +1,4 @@
+model_name,slug,threshold,precision,recall,f1_score,pr_auc,false_alarms_per_day,event_level_recall,avg_warning_lead_time_hours,detected_events,total_test_events,tn,fp,fn,tp,test_days
+Usage-Age Baseline,baseline,0.5,0.0622,0.8687,0.1161,0.0491,115.95,0.9231,21.67,12,13,15770,5184,52,344,44.7
+Random Forest,random_forest,0.5,0.058,0.2197,0.0918,0.0547,31.58,0.6154,18.75,8,13,19542,1412,309,87,44.7
+Logistic Regression,logistic_regression,0.5,0.0505,0.8838,0.0955,0.0485,147.31,1.0,23.62,13,13,14368,6586,46,350,44.7

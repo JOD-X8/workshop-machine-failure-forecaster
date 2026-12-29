@@ -1,0 +1,90 @@
+{
+  "trained_at": "2026-12-29T21:08:24",
+  "random_seed": 42,
+  "split_method": "chronological",
+  "cutoff_timestamp": "2026-05-15T06:00:00",
+  "train_rows": 64023,
+  "test_rows": 21350,
+  "train_positive_rate": 0.0201,
+  "test_positive_rate": 0.0185,
+  "baseline_threshold_hours": 201.0,
+  "feature_columns": [
+    "operating_hours",
+    "hours_since_maintenance",
+    "machine_usage_age",
+    "temperature",
+    "vibration",
+    "load",
+    "temp_rolling_mean_12h",
+    "temp_rolling_std_12h",
+    "vib_rolling_mean_6h",
+    "vib_rolling_std_12h",
+    "load_rolling_max_12h",
+    "temp_missing_flag",
+    "vib_missing_flag",
+    "load_missing_flag",
+    "recent_maintenance_flag"
+  ],
+  "feature_importances": [
+    {
+      "feature": "hours_since_maintenance",
+      "importance": 0.1898
+    },
+    {
+      "feature": "machine_usage_age",
+      "importance": 0.1217
+    },
+    {
+      "feature": "operating_hours",
+      "importance": 0.1141
+    },
+    {
+      "feature": "temp_rolling_mean_12h",
+      "importance": 0.103
+    },
+    {
+      "feature": "vib_rolling_mean_6h",
+      "importance": 0.1019
+    },
+    {
+      "feature": "temperature",
+      "importance": 0.0957
+    },
+    {
+      "feature": "vibration",
+      "importance": 0.0938
+    },
+    {
+      "feature": "vib_rolling_std_12h",
+      "importance": 0.0758
+    },
+    {
+      "feature": "temp_rolling_std_12h",
+      "importance": 0.0515
+    },
+    {
+      "feature": "load_rolling_max_12h",
+      "importance": 0.0403
+    },
+    {
+      "feature": "load",
+      "importance": 0.011
+    },
+    {
+      "feature": "recent_maintenance_flag",
+      "importance": 0.001
+    },
+    {
+      "feature": "vib_missing_flag",
+      "importance": 0.0002
+    },
+    {
+      "feature": "load_missing_flag",
+      "importance": 0.0002
+    },
+    {
+      "feature": "temp_missing_flag",
+      "importance": 0.0001
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Inspection Scheduling</h2>
+    <p>Prioritize machine inspections within available technician hours and evaluate missed-event trade-offs</p>
+  </div>
+</div>
+
+{% if committed %}
+<div class="disclaimer-banner" style="border-color: var(--status-green); color: #bbf7d0;">
+  Inspection decisions have been logged to the SQLite audit trail. Machines are not marked as repaired until verified.
+</div>
+{% endif %}
+
+<div class="card">
+  <h3>Technician Capacity Controls</h3>
+  <form method="get" action="{{ url_for('scheduling') }}" id="capacity_form" class="form-row">
+    <div class="form-group">
+      <label for="technician_hours_input">Available Technician Hours / Day</label>
+      <input type="number" step="1" min="0" max="24" name="technician_hours" id="technician_hours_input" value="{{ schedule.technician_hours }}" />
+    </div>
+    <div class="form-group">
+      <label for="inspection_duration">Hours per Inspection</label>
+      <input type="number" step="0.5" min="0.5" max="8" name="inspection_duration" id="inspection_duration" value="{{ schedule.inspection_duration }}" />
+    </div>
+    <button type="submit" class="btn">Recalculate Schedule</button>
+  </form>
+
+  <form method="post" action="{{ url_for('scheduling') }}">
+    <input type="hidden" name="action" value="commit_schedule" />
+    <input type="hidden" name="technician_hours" value="{{ schedule.technician_hours }}" />
+    <input type="hidden" name="inspection_duration" value="{{ schedule.inspection_duration }}" />
+    <button type="submit" class="btn btn-secondary">Commit Current Plan to Audit Log</button>
+  </form>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Inspection Slots</div>
+    <div class="kpi-value text-cyan">{{ schedule.max_inspections }}</div>
+    <div class="kpi-sub">{{ schedule.technician_hours }}h / {{ schedule.inspection_duration }}h per machine</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Scheduled Machines</div>
+    <div class="kpi-value text-green">{{ schedule.scheduled | length }}</div>
+    <div class="kpi-sub">Expected faults covered: {{ schedule.expected_faults_covered }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Unscheduled Machines</div>
+    <div class="kpi-value text-orange">{{ schedule.unscheduled | length }}</div>
+    <div class="kpi-sub">High/Critical unscheduled: {{ schedule.unscheduled_high_risk_count }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Est. Missed-Event Risk</div>
+    <div class="kpi-value text-red">{{ schedule.expected_missed_events }}</div>
+    <div class="kpi-sub">Sum of unscheduled failure probabilities</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h3>Scheduled for Inspection</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Priority</th>
+            <th>Machine</th>
+            <th>Est. Prob</th>
+            <th>Risk</th>
+            <th>Data Quality</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in schedule.scheduled %}
+          <tr>
+            <td>#{{ m.priority_rank }}</td>
+            <td><a href="{{ url_for('predictions_page', machine_id=m.machine_id) }}" class="text-cyan">{{ m.machine_id }}</a></td>
+            <td>{{ m.failure_probability_pct }}%</td>
+            <td><span class="badge {% if m.risk_level == 'Critical Risk' %}badge-critical{% elif m.risk_level == 'High Risk' %}badge-high{% elif m.risk_level == 'Medium Risk' %}badge-medium{% else %}badge-low{% endif %}">{{ m.risk_level }}</span></td>
+            <td>{{ m.data_quality_status }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Unscheduled (Capacity Limit)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Priority</th>
+            <th>Machine</th>
+            <th>Est. Prob</th>
+            <th>Risk</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in schedule.unscheduled %}
+          <tr>
+            <td>#{{ m.priority_rank }}</td>
+            <td><a href="{{ url_for('predictions_page', machine_id=m.machine_id) }}" class="text-cyan">{{ m.machine_id }}</a></td>
+            <td>{{ m.failure_probability_pct }}%</td>
+            <td><span class="badge {% if m.risk_level == 'Critical Risk' %}badge-critical{% elif m.risk_level == 'High Risk' %}badge-high{% elif m.risk_level == 'Medium Risk' %}badge-medium{% else %}badge-low{% endif %}">{{ m.risk_level }}</span></td>
+            <td>{{ m.inspection_status }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Capacity Trade-Off Comparison</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Technician Hours</th>
+          <th>Machines Inspected</th>
+          <th>Machines Unscheduled</th>
+          <th>Expected Faults Covered</th>
+          <th>Expected Missed Events</th>
+          <th>Unscheduled High/Critical</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in comparisons %}
+        <tr>
+          <td><strong>{{ c.technician_hours }}h</strong></td>
+          <td>{{ c.machines_inspected }}</td>
+          <td>{{ c.machines_unscheduled }}</td>
+          <td class="text-green">{{ c.expected_faults_covered }}</td>
+          <td class="text-red">{{ c.expected_missed_events }}</td>
+          <td>{{ c.unscheduled_high_risk_count }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

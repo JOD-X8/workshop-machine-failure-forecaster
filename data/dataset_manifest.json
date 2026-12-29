@@ -1,0 +1,173 @@
+{
+  "project_code": "ML-10",
+  "dataset_name": "Synthetic Workshop Machine Sensor Dataset",
+  "generated_at": "2026-12-29T21:08:13",
+  "random_seed": 42,
+  "num_machines": 20,
+  "simulation_days": 180,
+  "total_records": 86400,
+  "total_fault_events": 55,
+  "total_maintenance_events": 222,
+  "fault_rate_percent": 0.0637,
+  "missing_counts": {
+    "temperature": 2629,
+    "vibration": 2626,
+    "load": 2159
+  },
+  "generation_rules": [
+    "20 simulated machines across 4 industrial types (CNC Lathe, Milling Unit, Hydraulic Press, Grinding Station).",
+    "3 shift patterns (continuous 24h, two-shift 16h, day-shift 10h) creating realistic operating-hour variations.",
+    "Latent mechanical wear accumulates with operating hours and load; wear drives temperature and vibration upward.",
+    "Transient sensor spikes (1.5% probability) simulate false alarms that do not cause failures.",
+    "Preventive and post-fault maintenance events (maintenance_event=1) reset latent wear and sensor baselines.",
+    "Missing sensor readings (~2-2.5% per channel + 0.5% full dropouts) are injected randomly.",
+    "Right-censoring flag (censoring_flag=1) marks the final 24 hours where the full prediction horizon cannot be observed."
+  ],
+  "limitations": [
+    "Synthetic data generated from parametric wear and hazard equations; not calibrated against physical workshop telemetry.",
+    "Assumes hourly sampling resolution and stationary machine types.",
+    "Post-fault downtime is simulated as 6-12 hours before maintenance reset."
+  ],
+  "machine_profiles": [
+    {
+      "machine_id": "MCH-01",
+      "machine_type": "CNC Lathe",
+      "shift_pattern": "continuous_24h",
+      "wear_rate": 0.00386,
+      "initial_operating_hours": 1285.5
+    },
+    {
+      "machine_id": "MCH-02",
+      "machine_type": "Milling Unit",
+      "shift_pattern": "two_shift_16h",
+      "wear_rate": 0.00197,
+      "initial_operating_hours": 1019.9
+    },
+    {
+      "machine_id": "MCH-03",
+      "machine_type": "Hydraulic Press",
+      "shift_pattern": "day_shift_10h",
+      "wear_rate": 0.00218,
+      "initial_operating_hours": 800.3
+    },
+    {
+      "machine_id": "MCH-04",
+      "machine_type": "Grinding Station",
+      "shift_pattern": "continuous_24h",
+      "wear_rate": 0.00354,
+      "initial_operating_hours": 1129.5
+    },
+    {
+      "machine_id": "MCH-05",
+      "machine_type": "CNC Lathe",
+      "shift_pattern": "two_shift_16h",
+      "wear_rate": 0.00215,
+      "initial_operating_hours": 443.8
+    },
+    {
+      "machine_id": "MCH-06",
+      "machine_type": "Milling Unit",
+      "shift_pattern": "day_shift_10h",
+      "wear_rate": 0.00334,
+      "initial_operating_hours": 1033.8
+    },
+    {
+      "machine_id": "MCH-07",
+      "machine_type": "Hydraulic Press",
+      "shift_pattern": "continuous_24h",
+      "wear_rate": 0.00366,
+      "initial_operating_hours": 1051.9
+    },
+    {
+      "machine_id": "MCH-08",
+      "machine_type": "Grinding Station",
+      "shift_pattern": "two_shift_16h",
+      "wear_rate": 0.00341,
+      "initial_operating_hours": 880.2
+    },
+    {
+      "machine_id": "MCH-09",
+      "machine_type": "CNC Lathe",
+      "shift_pattern": "day_shift_10h",
+      "wear_rate": 0.00308,
+      "initial_operating_hours": 720.3
+    },
+    {
+      "machine_id": "MCH-10",
+      "machine_type": "Milling Unit",
+      "shift_pattern": "continuous_24h",
+      "wear_rate": 0.00408,
+      "initial_operating_hours": 269.6
+    },
+    {
+      "machine_id": "MCH-11",
+      "machine_type": "Hydraulic Press",
+      "shift_pattern": "two_shift_16h",
+      "wear_rate": 0.00316,
+      "initial_operating_hours": 1256.7
+    },
+    {
+      "machine_id": "MCH-12",
+      "machine_type": "Grinding Station",
+      "shift_pattern": "day_shift_10h",
+      "wear_rate": 0.0033,
+      "initial_operating_hours": 839.9
+    },
+    {
+      "machine_id": "MCH-13",
+      "machine_type": "CNC Lathe",
+      "shift_pattern": "continuous_24h",
+      "wear_rate": 0.00302,
+      "initial_operating_hours": 1200.6
+    },
+    {
+      "machine_id": "MCH-14",
+      "machine_type": "Milling Unit",
+      "shift_pattern": "two_shift_16h",
+      "wear_rate": 0.00305,
+      "initial_operating_hours": 536.3
+    },
+    {
+      "machine_id": "MCH-15",
+      "machine_type": "Hydraulic Press",
+      "shift_pattern": "day_shift_10h",
+      "wear_rate": 0.00379,
+      "initial_operating_hours": 424.6
+    },
+    {
+      "machine_id": "MCH-16",
+      "machine_type": "Grinding Station",
+      "shift_pattern": "continuous_24h",
+      "wear_rate": 0.00302,
+      "initial_operating_hours": 1681.4
+    },
+    {
+      "machine_id": "MCH-17",
+      "machine_type": "CNC Lathe",
+      "shift_pattern": "two_shift_16h",
+      "wear_rate": 0.00391,
+      "initial_operating_hours": 193.8
+    },
+    {
+      "machine_id": "MCH-18",
+      "machine_type": "Milling Unit",
+      "shift_pattern": "day_shift_10h",
+      "wear_rate": 0.00365,
+      "initial_operating_hours": 882.3
+    },
+    {
+      "machine_id": "MCH-19",
+      "machine_type": "Hydraulic Press",
+      "shift_pattern": "continuous_24h",
+      "wear_rate": 0.00183,
+      "initial_operating_hours": 1205.0
+    },
+    {
+      "machine_id": "MCH-20",
+      "machine_type": "Grinding Station",
+      "shift_pattern": "two_shift_16h",
+      "wear_rate": 0.00241,
+      "initial_operating_hours": 1499.1
+    }
+  ]
+}

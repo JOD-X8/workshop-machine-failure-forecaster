@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Maintenance &amp; Event History</h2>
+    <p>Audit log of maintenance resets, recorded faults, inspection decisions, and human overrides</p>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Filter Event Audit Log</h3>
+  <form method="get" action="{{ url_for('history') }}" class="form-row">
+    <div class="form-group">
+      <label for="type">Event Type</label>
+      <select name="type" id="type">
+        <option value="ALL" {% if event_filter == 'ALL' %}selected{% endif %}>All Events</option>
+        <option value="MAINTENANCE_RESET" {% if event_filter == 'MAINTENANCE_RESET' %}selected{% endif %}>Maintenance &amp; Sensor Resets</option>
+        <option value="RECORDED_FAULT" {% if event_filter == 'RECORDED_FAULT' %}selected{% endif %}>Recorded Faults</option>
+        <option value="INSPECTION_DECISION" {% if event_filter == 'INSPECTION_DECISION' %}selected{% endif %}>Inspection Decisions</option>
+        <option value="HUMAN_OVERRIDE" {% if event_filter == 'HUMAN_OVERRIDE' %}selected{% endif %}>Human Overrides</option>
+      </select>
+    </div>
+    <button type="submit" class="btn">Apply Filter</button>
+  </form>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Event Type</th>
+          <th>Machine ID</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in events %}
+        <tr>
+          <td>{{ e.event_time }}</td>
+          <td>
+            <span class="badge {% if e.event_type == 'RECORDED_FAULT' %}badge-critical{% elif e.event_type == 'MAINTENANCE_RESET' %}badge-low{% elif e.event_type == 'HUMAN_OVERRIDE' %}badge-high{% else %}badge-info{% endif %}">
+              {{ e.event_type }}
+            </span>
+          </td>
+          <td>{{ e.machine_id }}</td>
+          <td>{{ e.details }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if overrides %}
+<div class="card">
+  <h3>Recorded Human Overrides</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Machine</th>
+          <th>Original Risk</th>
+          <th>Override Action</th>
+          <th>Operator</th>
+          <th>Reason</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in overrides %}
+        <tr>
+          <td>{{ o.override_time }}</td>
+          <td>{{ o.machine_id }}</td>
+          <td>{{ o.original_risk_level }}</td>
+          <td>{{ o.override_action }}</td>
+          <td>{{ o.operator_name }}</td>
+          <td>{{ o.reason }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

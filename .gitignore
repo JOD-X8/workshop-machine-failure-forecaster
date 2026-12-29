@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+database/*.db
+data/raw/*.csv
+data/processed/*.csv
+models/*.joblib
+static/charts/*.png
